@@ -7,7 +7,7 @@
 <meta name="description" content="Página de una constructora para mostrar trabajos realizados, cotizar obras con un estimado de precio por metro cuadrado y generar un borrador de contrato de obra para copiar.">
 <style>
   :root {
-    --brand: #8a4b1f;
+    --brand: #f6d47eea;
     --brand-dark: #5f3212;
     --accent: #f2a900;
     --bg: #faf7f2;
@@ -106,7 +106,7 @@
 
 <header>
   <div class="nav">
-    <div class="logo">[Buildsandro]</div>
+    <div class="logo">BUILDSANDRO</div>
     <nav>
       <a href="#trabajos">Trabajos</a>
       <a href="#cotizar">Cotizar</a>
@@ -127,9 +127,9 @@
   <h2>Quiénes somos</h2>
   <p class="lead">[Reemplaza este texto con la historia de la empresa: cómo empezó, qué tipo de obras hace y en qué zonas trabaja.]</p>
   <div class="about-grid">
-    <div class="stat"><strong>[00]</strong>años de experiencia</div>
-    <div class="stat"><strong>[00]</strong>obras entregadas</div>
-    <div class="stat"><strong>[00]</strong>clientes satisfechos</div>
+    <div class="stat"><strong>[+20]</strong>años de experiencia</div>
+    <div class="stat"><strong>[+500]</strong>obras entregadas</div>
+    <div class="stat"><strong>[+1000]</strong>clientes satisfechos</div>
   </div>
 </section>
 
@@ -284,12 +284,12 @@
 <script>
   // ===== Datos editables =====
   // Reemplaza los proyectos de ejemplo por obras reales.
-  const PROYECTOS = [
-    { titulo: "Casa de dos pisos", tipo: "Obra negra", año: 2024, lugar: "[Cajica]", desc: "Estructura, mampostería y cubierta. Reemplazar con datos reales.", color: "linear-gradient(135deg,#c9a37a,#8a4b1f)" },
-    { titulo: "Acabados de apartamento (ejemplo)", tipo: "Acabados", año: 2025, lugar: "[Ciudad]", desc: "Pisos, pintura, cocina y baños. Reemplazar con datos reales.", color: "linear-gradient(135deg,#e7d7bf,#b08352)" },
-    { titulo: "Remodelación de cocina (ejemplo)", tipo: "Remodelación", año: 2025, lugar: "[Ciudad]", desc: "Cambio de mesones, redistribución y redes. Reemplazar con datos reales.", color: "linear-gradient(135deg,#d6c3a6,#6e4420)" },
-    { titulo: "Ampliación de segundo piso (ejemplo)", tipo: "Ampliación", año: 2026, lugar: "[Ciudad]", desc: "Nuevo nivel con estructura reforzada. Reemplazar con datos reales.", color: "linear-gradient(135deg,#f0d9a8,#9c5a24)" }
-  ];
+const PROYECTOS = [
+  { titulo: "Casa de dos pisos", tipo: "Obra negra", año: 2024, lugar: "[Cajicá]", desc: "Estructura, mampostería y cubierta.", img: "img/casa1.jpeg", color: "linear-gradient(135deg,#c9a37a,#8a4b1f)" },
+  { titulo: "Acabados de apartamento", tipo: "Acabados", año: 2025, lugar: "[Ciudad]", desc: "Pisos, pintura, cocina y baños.", img: "img/casa2.jpeg", color: "linear-gradient(135deg,#e7d7bf,#b08352)" },
+  { titulo: "Remodelación de cocina", tipo: "Remodelación", año: 2025, lugar: "[Ciudad]", desc: "Cambio de mesones, redistribución y redes.", img: "img/casa3.jpeg", color: "linear-gradient(135deg,#d6c3a6,#6e4420)" },
+  { titulo: "Ampliación de segundo piso", tipo: "Ampliación", año: 2026, lugar: "[Ciudad]", desc: "Nuevo nivel con estructura reforzada.", img: "img/arreglocasita.jpeg", color: "linear-gradient(135deg,#f0d9a8,#9c5a24)" }
+];
 
   // Tarifas de referencia en COP por metro cuadrado. Son EJEMPLOS: cámbialas por las reales.
   const TARIFAS = {
@@ -317,7 +317,13 @@
         art.className = "card";
         const img = document.createElement("div");
         img.className = "card-img";
-        img.style.background = p.color;
+        if (p.img) {
+          img.style.backgroundImage = `url("${p.img}")`;
+          img.style.backgroundSize = "cover";
+          img.style.backgroundPosition = "center";
+        } else {
+          img.style.background = p.color;
+        }
         const body = document.createElement("div");
         body.className = "card-body";
         const h = document.createElement("h3");
