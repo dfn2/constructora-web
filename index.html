@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constructora: trabajos, cotizaciones y contratos</title>
+<meta name="description" content="Página de una constructora para mostrar trabajos realizados, cotizar obras con un estimado de precio por metro cuadrado y generar un borrador de contrato de obra para copiar.">
+<style>
+  :root {
+    --brand: #8a4b1f;
+    --brand-dark: #5f3212;
+    --accent: #f2a900;
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --text: #222222;
+    --muted: #6b6b6b;
+    --line: #e6dfd5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.55;
+  }
+  a { color: var(--brand); }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--brand-dark); color: #fff;
+  }
+  .nav {
+    max-width: 1100px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .logo { font-weight: 800; font-size: 1.1rem; letter-spacing: .3px; }
+  .nav a { color: #fff; text-decoration: none; margin-left: 18px; font-size: .95rem; }
+  .nav a:hover { text-decoration: underline; }
+  .hero {
+    background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+    color: #fff; padding: 80px 20px; text-align: center;
+  }
+  .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 12px; }
+  .hero p { max-width: 640px; margin: 0 auto 26px; opacity: .92; }
+  .btn {
+    display: inline-block; background: var(--accent); color: #222; font-weight: 700;
+    padding: 12px 22px; border-radius: 8px; border: none; cursor: pointer;
+    text-decoration: none; font-size: 1rem; margin: 4px;
+  }
+  .btn.secondary { background: transparent; color: #fff; border: 2px solid #fff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  section { max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+  section h2 { font-size: 1.8rem; margin: 0 0 8px; color: var(--brand-dark); }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; text-align: center; }
+  .stat strong { display: block; font-size: 1.8rem; color: var(--brand); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter {
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 16px; cursor: pointer; font-size: .92rem;
+  }
+  .filter.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .card-img { height: 170px; }
+  .card-body { padding: 16px; }
+  .card-body h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .meta { color: var(--muted); font-size: .87rem; margin: 0 0 8px; }
+  .card-body p { margin: 0; font-size: .95rem; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px;
+  }
+  form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #cfc6b8; border-radius: 8px;
+    font: inherit; background: #fff;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .field { margin-bottom: 14px; }
+  .actions { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn-dark { background: var(--brand); color: #fff; }
+  .result {
+    margin-top: 20px; padding: 18px; border-radius: 10px; background: #fff7e0; border: 1px solid #f0d78a;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result .total { font-size: 1.5rem; font-weight: 800; color: var(--brand-dark); margin: 4px 0; }
+  .warn { font-size: .88rem; color: #7a4b00; }
+  .contract-out {
+    white-space: pre-wrap; font-family: Georgia, "Times New Roman", serif; font-size: .95rem;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 22px;
+    margin-top: 20px; max-height: 520px; overflow: auto; display: none;
+  }
+  .contract-out.show { display: block; }
+  .notice {
+    background: #fdecea; border: 1px solid #f5c2bd; color: #7a1d12;
+    padding: 12px 14px; border-radius: 8px; font-size: .9rem; margin-bottom: 18px;
+  }
+  footer { background: var(--brand-dark); color: #fff; text-align: center; padding: 26px 20px; font-size: .92rem; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">[Nombre de la constructora]</div>
+    <nav>
+      <a href="#trabajos">Trabajos</a>
+      <a href="#cotizar">Cotizar</a>
+      <a href="#contratos">Contratos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Construimos tu proyecto con claridad y a tiempo</h1>
+  <p>Obra negra, acabados, remodelaciones y ampliaciones. Mira nuestros trabajos, pide una cotización y arma tu contrato en minutos.</p>
+  <a class="btn" href="#cotizar">Cotizar mi proyecto</a>
+  <a class="btn secondary" href="#trabajos">Ver trabajos</a>
+</div>
+
+<section id="sobre">
+  <h2>Quiénes somos</h2>
+  <p class="lead">[Reemplaza este texto con la historia de la empresa: cómo empezó, qué tipo de obras hace y en qué zonas trabaja.]</p>
+  <div class="about-grid">
+    <div class="stat"><strong>[00]</strong>años de experiencia</div>
+    <div class="stat"><strong>[00]</strong>obras entregadas</div>
+    <div class="stat"><strong>[00]</strong>clientes satisfechos</div>
+  </div>
+</section>
+
+<section id="trabajos">
+  <h2>Trabajos realizados</h2>
+  <p class="lead">Algunas obras de nuestra experiencia. Las tarjetas de ejemplo se reemplazan por fotos y datos reales.</p>
+  <div class="filters" id="filtros">
+    <button class="filter active" data-filter="Todos">Todos</button>
+    <button class="filter" data-filter="Obra negra">Obra negra</button>
+    <button class="filter" data-filter="Acabados">Acabados</button>
+    <button class="filter" data-filter="Remodelación">Remodelación</button>
+    <button class="filter" data-filter="Ampliación">Ampliación</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="cotizar">
+  <h2>Cotiza tu proyecto</h2>
+  <p class="lead">Escribe los datos básicos y obtén un estimado de referencia. La cifra final se confirma después de una visita técnica.</p>
+  <div class="panel">
+    <form id="form-cotizar" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="c-tipo">Tipo de obra</label>
+          <select id="c-tipo" required>
+            <option value="">Selecciona...</option>
+            <option>Obra negra</option>
+            <option>Acabados</option>
+            <option>Remodelación</option>
+            <option>Ampliación</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-m2">Metros cuadrados</label>
+          <input id="c-m2" type="number" min="1" step="1" required>
+        </div>
+        <div class="field">
+          <label for="c-complejidad">Complejidad</label>
+          <select id="c-complejidad" required>
+            <option value="baja">Baja (obra sencilla)</option>
+            <option value="media" selected>Media</option>
+            <option value="alta">Alta (accesos difíciles, detalles especiales)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-ubic">Ubicación</label>
+          <input id="c-ubic" type="text" placeholder="Barrio y ciudad" required>
+        </div>
+        <div class="field">
+          <label for="c-nombre">Tu nombre</label>
+          <input id="c-nombre" type="text" required>
+        </div>
+        <div class="field">
+          <label for="c-tel">Teléfono</label>
+          <input id="c-tel" type="tel" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-desc">Describe el proyecto</label>
+        <textarea id="c-desc" placeholder="Qué quieres construir o arreglar, medidas aproximadas, fecha deseada..."></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn btn-dark" type="submit">Calcular estimado</button>
+      </div>
+    </form>
+
+    <div class="result" id="resultado" aria-live="polite">
+      <div>Estimado de referencia</div>
+      <div class="total" id="total"></div>
+      <p id="detalle-cot"></p>
+      <p class="warn">No incluye IVA ni imprevistos. Valor de referencia, sujeto a visita técnica.</p>
+      <div class="actions">
+        <button class="btn btn-dark" id="copiar-cot" type="button">Copiar resumen</button>
+        <a class="btn" id="whatsapp" href="#" rel="noopener">Enviar por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contratos">
+  <h2>Generador de contratos</h2>
+  <p class="lead">Llena los datos y obtén un borrador de contrato de obra. Luego cópialo en Word o Google Docs para completarlo y guardarlo en PDF.</p>
+  <div class="notice">Este borrador es orientativo y no reemplaza la asesoría legal. Revísalo con un abogado antes de firmar.</div>
+  <div class="panel">
+    <form id="form-contrato" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="k-cliente">Nombre del contratante (cliente)</label>
+          <input id="k-cliente" type="text" required>
+        </div>
+        <div class="field">
+          <label for="k-cliente-doc">Documento del contratante</label>
+          <input id="k-cliente-doc" type="text" required>
+        </div>
+        <div class="field">
+          <label for="k-contratista">Nombre del contratista</label>
+          <input id="k-contratista" type="text" required>
+        </div>
+        <div class="field">
+          <label for="k-contratista-doc">Documento del contratista</label>
+          <input id="k-contratista-doc" type="text" required>
+        </div>
+        <div class="field">
+          <label for="k-lugar">Lugar de la obra</label>
+          <input id="k-lugar" type="text" required>
+        </div>
+        <div class="field">
+          <label for="k-valor">Valor total (COP)</label>
+          <input id="k-valor" type="number" min="1" step="1000" required>
+        </div>
+        <div class="field">
+          <label for="k-pago">Forma de pago</label>
+          <select id="k-pago" required>
+            <option value="">Selecciona...</option>
+            <option>50% de anticipo y 50% al finalizar la obra</option>
+            <option>Pagos parciales según avance, acordados por escrito</option>
+            <option>Pago total al finalizar la obra</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="k-inicio">Fecha de inicio</label>
+          <input id="k-inicio" type="date" required>
+        </div>
+        <div class="field">
+          <label for="k-dias">Plazo (días calendario)</label>
+          <input id="k-dias" type="number" min="1" step="1" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="k-obra">Descripción de la obra</label>
+        <textarea id="k-obra" required placeholder="Alcance de los trabajos, materiales y entregables"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn btn-dark" type="submit">Generar contrato</button>
+        <button class="btn" id="copiar-contrato" type="button" disabled>Copiar contrato</button>
+      </div>
+    </form>
+    <div class="contract-out" id="contrato-out"></div>
+  </div>
+</section>
+
+<section id="contacto">
+  <h2>Contacto</h2>
+  <p class="lead">Escríbenos o llámanos para agendar una visita.</p>
+  <p>[Dirección] · [Correo] · [Teléfono]</p>
+</section>
+
+<footer>
+  © [Año] [Nombre de la constructora]. Todos los derechos reservados.
+</footer>
+
+<script>
+  // ===== Datos editables =====
+  // Reemplaza los proyectos de ejemplo por obras reales.
+  const PROYECTOS = [
+    { titulo: "Casa de dos pisos (ejemplo)", tipo: "Obra negra", año: 2024, lugar: "[Ciudad]", desc: "Estructura, mampostería y cubierta. Reemplazar con datos reales.", color: "linear-gradient(135deg,#c9a37a,#8a4b1f)" },
+    { titulo: "Acabados de apartamento (ejemplo)", tipo: "Acabados", año: 2025, lugar: "[Ciudad]", desc: "Pisos, pintura, cocina y baños. Reemplazar con datos reales.", color: "linear-gradient(135deg,#e7d7bf,#b08352)" },
+    { titulo: "Remodelación de cocina (ejemplo)", tipo: "Remodelación", año: 2025, lugar: "[Ciudad]", desc: "Cambio de mesones, redistribución y redes. Reemplazar con datos reales.", color: "linear-gradient(135deg,#d6c3a6,#6e4420)" },
+    { titulo: "Ampliación de segundo piso (ejemplo)", tipo: "Ampliación", año: 2026, lugar: "[Ciudad]", desc: "Nuevo nivel con estructura reforzada. Reemplazar con datos reales.", color: "linear-gradient(135deg,#f0d9a8,#9c5a24)" }
+  ];
+
+  // Tarifas de referencia en COP por metro cuadrado. Son EJEMPLOS: cámbialas por las reales.
+  const TARIFAS = {
+    "Obra negra": 450000,
+    "Acabados": 280000,
+    "Remodelación": 380000,
+    "Ampliación": 520000
+  };
+  const FACTOR_COMPLEJIDAD = { baja: 1, media: 1.2, alta: 1.4 };
+
+  // Número de WhatsApp con código de país, solo dígitos. Ejemplo: 573001234567
+  const WHATSAPP = "573000000000";
+
+  // ===== Utilidades =====
+  const fmt = n => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+
+  // ===== Galería =====
+  function renderProyectos(filtro) {
+    const cont = document.getElementById("grid");
+    cont.textContent = "";
+    PROYECTOS
+      .filter(p => filtro === "Todos" || p.tipo === filtro)
+      .forEach(p => {
+        const art = document.createElement("article");
+        art.className = "card";
+        const img = document.createElement("div");
+        img.className = "card-img";
+        img.style.background = p.color;
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const h = document.createElement("h3");
+        h.textContent = p.titulo;
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = `${p.tipo} · ${p.lugar} · ${p.año}`;
+        const desc = document.createElement("p");
+        desc.textContent = p.desc;
+        body.append(h, meta, desc);
+        art.append(img, body);
+        cont.append(art);
+      });
+  }
+  document.querySelectorAll("#filtros [data-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#filtros .filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProyectos(btn.dataset.filter);
+    });
+  });
+  renderProyectos("Todos");
+
+  // ===== Cotizador =====
+  let resumenCot = "";
+  document.getElementById("form-cotizar").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+
+    const tipo = document.getElementById("c-tipo").value;
+    const m2 = Number(document.getElementById("c-m2").value);
+    const complejidad = document.getElementById("c-complejidad").value;
+    const ubic = document.getElementById("c-ubic").value.trim();
+    const nombre = document.getElementById("c-nombre").value.trim();
+    const tel = document.getElementById("c-tel").value.trim();
+    const desc = document.getElementById("c-desc").value.trim();
+
+    const total = TARIFAS[tipo] * m2 * FACTOR_COMPLEJIDAD[complejidad];
+    document.getElementById("total").textContent = fmt(total);
+    document.getElementById("detalle-cot").textContent =
+      `${tipo} de ${m2} m², complejidad ${complejidad}, en ${ubic}.`;
+
+    resumenCot = `Cotización preliminar\n` +
+      `Cliente: ${nombre} (${tel})\n` +
+      `Tipo de obra: ${tipo}\n` +
+      `Metros cuadrados: ${m2}\n` +
+      `Complejidad: ${complejidad}\n` +
+      `Ubicación: ${ubic}\n` +
+      `Estimado de referencia: ${fmt(total)} (sin IVA ni imprevistos)\n` +
+      (desc ? `Descripción: ${desc}\n` : "");
+
+    document.getElementById("whatsapp").href =
+      `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(resumenCot)}`;
+    document.getElementById("resultado").classList.add("show");
+  });
+
+  document.getElementById("copiar-cot").addEventListener("click", async e => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(resumenCot);
+      btn.textContent = "Copiado";
+    } catch (err) {
+      btn.textContent = "No se pudo copiar";
+    }
+  });
+
+  // ===== Generador de contratos =====
+  let textoContrato = "";
+  document.getElementById("form-contrato").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+
+    const v = id => document.getElementById(id).value.trim();
+    const valor = Number(v("k-valor"));
+    const inicio = v("k-inicio");
+    const fechaTxt = inicio
+      ? new Date(inicio + "T00:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })
+      : "[fecha]";
+
+    textoContrato =
+`CONTRATO DE OBRA
+
+Entre ${v("k-cliente")}, identificado con documento ${v("k-cliente-doc")}, en adelante EL CONTRATANTE, y ${v("k-contratista")}, identificado con documento ${v("k-contratista-doc")}, en adelante EL CONTRATISTA, se celebra el presente contrato, que se regirá por las siguientes cláusulas.
+
+PRIMERA. OBJETO. EL CONTRATISTA ejecutará la siguiente obra en ${v("k-lugar")}: ${v("k-obra")}.
+
+SEGUNDA. VALOR. El valor total del contrato es de ${fmt(valor)} (COP). Salvo que se acuerde otra cosa por escrito, este valor no incluye IVA ni costos por cambios no pactados.
+
+TERCERA. FORMA DE PAGO. ${v("k-pago")}.
+
+CUARTA. PLAZO. La obra iniciará el ${fechaTxt} y tendrá un plazo de ${v("k-dias")} días calendario, contados desde esa fecha.
+
+QUINTA. OBLIGACIONES DEL CONTRATISTA. Ejecutar la obra conforme al alcance descrito, usando materiales y procedimientos acordados, y mantener el lugar de trabajo ordenado y seguro.
+
+SEXTA. OBLIGACIONES DEL CONTRATANTE. Pagar en las fechas acordadas y permitir el acceso al lugar de la obra en los horarios convenidos.
+
+SÉPTIMA. CAMBIOS. Cualquier modificación al alcance, al plazo o al valor deberá acordarse por escrito antes de ejecutarse.
+
+OCTAVA. TERMINACIÓN. Al finalizar, las partes realizarán una revisión conjunta de la obra y se dejará constancia escrita de la entrega.
+
+NOVENA. CONTROVERSIAS. Las partes intentarán resolver cualquier diferencia de manera directa. Si no es posible, acudirán a la vía legal correspondiente.
+
+En constancia, se firma en ${v("k-lugar")}, a los ${fechaTxt}.
+
+
+________________________________          ________________________________
+EL CONTRATANTE                            EL CONTRATISTA
+${v("k-cliente")}                         ${v("k-contratista")}
+${v("k-cliente-doc")}                     ${v("k-contratista-doc")}
+
+---
+Borrador generado en el navegador. Revisar con un abogado antes de firmar.`;
+
+    const out = document.getElementById("contrato-out");
+    out.textContent = textoContrato;
+    out.classList.add("show");
+    document.getElementById("copiar-contrato").disabled = false;
+  });
+
+  document.getElementById("copiar-contrato").addEventListener("click", async e => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(textoContrato);
+      btn.textContent = "Copiado";
+    } catch (err) {
+      btn.textContent = "No se pudo copiar";
+    }
+  });
+</script>
+</body>
+</html>
